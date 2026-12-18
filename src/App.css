@@ -59,6 +59,69 @@
   text-decoration: none;
 }
 
+/* Projects dropdown: a button styled like the other links, opening a menu of the project pages */
+.nav__dropdown {
+  position: relative;
+}
+
+.nav__dropdown-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.nav__dropdown-btn:hover,
+.nav__dropdown--open .nav__dropdown-btn {
+  color: var(--color-accent);
+}
+
+.nav__dropdown-caret {
+  font-size: var(--font-size-xs);
+  transition: transform var(--transition-fast);
+}
+
+.nav__dropdown--open .nav__dropdown-caret {
+  transform: rotate(180deg);
+}
+
+.nav__dropdown-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + var(--space-3));
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: max-content;
+  list-style: none;
+  padding: var(--space-2) 0;
+  background-color: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.nav__dropdown--open .nav__dropdown-menu {
+  display: block;
+}
+
+.nav__links .nav__dropdown-menu a {
+  display: block;
+  padding: var(--space-2) var(--space-4);
+}
+
+.nav__links .nav__dropdown-menu a:hover {
+  background-color: var(--color-tag-bg);
+}
+
 .nav__menu-btn {
   display: none;
   background: none;
@@ -388,6 +451,58 @@
 .projects__placeholder {
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
+  margin-bottom: var(--space-8);
+}
+
+.projects__subsection-title {
+  font-size: var(--font-size-lg);
+  color: var(--color-text-primary);
+  margin-bottom: var(--space-4);
+}
+
+.projects__model-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: var(--space-4);
+}
+
+.model-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background-color: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.model-card:hover {
+  border-color: var(--color-accent);
+  transform: translateY(-2px);
+  text-decoration: none;
+}
+
+.model-card__title {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
+}
+
+.model-card__description {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  line-height: var(--line-height-normal);
+}
+
+.model-card__cta {
+  margin-top: auto;
+  padding-top: var(--space-2);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-accent);
 }
 
 /* ── GitHub ── */
@@ -648,6 +763,39 @@
     font-size: var(--font-size-base);
   }
 
+  /* In the mobile menu the project pages are always listed, indented under a Projects heading */
+  .nav--open .nav__dropdown-btn {
+    width: 100%;
+    padding: var(--space-4) var(--space-6);
+    font-size: var(--font-size-base);
+    cursor: default;
+    color: var(--color-text-secondary);
+  }
+
+  .nav__dropdown-caret {
+    display: none;
+  }
+
+  .nav--open .nav__dropdown-menu {
+    display: block;
+    position: static;
+    transform: none;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .nav--open .nav__dropdown-menu li {
+    border-top: var(--border-width) solid var(--color-border);
+    border-bottom: none;
+  }
+
+  .nav--open .nav__links .nav__dropdown-menu a {
+    padding: var(--space-3) var(--space-6) var(--space-3) var(--space-12);
+    font-size: var(--font-size-sm);
+  }
+
   /* Hero */
   .home__hero {
     padding: var(--space-8) var(--space-4) var(--space-12);
@@ -710,4 +858,8 @@
   .repo-card__links {
     flex-wrap: wrap;
   }
+}
+
+.projects__subsection-title--spaced {
+  margin-top: var(--space-12);
 }

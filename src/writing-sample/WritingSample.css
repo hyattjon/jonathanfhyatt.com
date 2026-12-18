@@ -1,0 +1,75 @@
+/* Writing sample page. Colors, sizes and fonts come from variables.css; the report itself keeps its own
+   stylesheet inside the iframe. Shared chrome (nav, footer, .section__*) is in App.css. */
+
+.writing-page {
+  max-width: var(--max-width-paper);
+  margin: 0 auto;
+  /* .page reserves room for the fixed nav; keep it */
+  padding: calc(var(--nav-height) + var(--space-12)) 0 var(--space-12);
+}
+
+.writing-intro {
+  margin-bottom: var(--space-8);
+}
+
+.writing-intro__lead {
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-relaxed);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-6);
+}
+
+.writing-intro__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-6);
+}
+
+.writing-intro__download {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-target);
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-accent);
+  color: var(--color-surface);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  transition: background-color var(--transition-fast);
+}
+
+.writing-intro__download:hover {
+  background-color: var(--color-accent-hover);
+  text-decoration: none;
+}
+
+.writing-intro__open {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-accent);
+}
+
+.writing-frame {
+  display: block;
+  width: 100%;
+  min-height: var(--frame-min-height);
+  border: none;
+}
+
+/* Below the paper width, the intro needs its own side padding; the report pads itself. */
+@media (max-width: 900px) {
+  .writing-intro {
+    padding: 0 var(--space-6);
+  }
+}
+
+@media (max-width: 640px) {
+  .writing-page {
+    padding: calc(var(--nav-height) + var(--space-8)) 0 var(--space-8);
+  }
+
+  .writing-intro {
+    padding: 0 var(--space-4);
+  }
+}

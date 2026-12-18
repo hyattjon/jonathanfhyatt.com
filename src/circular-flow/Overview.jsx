@@ -63,11 +63,11 @@ export default function Overview({ data }) {
   // toggle between, it already sums every round for every starting county.
   const markers = [
     {
-      id: 'tax', lon: -91.0, lat: 27.4, shortLabel: 'Tax', value: totals.tax_total,
+      id: 'tax', lon: -92.2, lat: 27.6, shortLabel: 'Tax', value: totals.tax_total,
       title: 'Income tax', rows: [['Paid, all starting counties, all rounds', formatDollars(totals.tax_total)]],
     },
     {
-      id: 'abroad', lon: -87.8, lat: 26.9, shortLabel: 'Abroad', value: totals.abroad_total,
+      id: 'abroad', lon: -86.8, lat: 27.0, shortLabel: 'Abroad', value: totals.abroad_total,
       title: 'Rest of world', rows: [['Spent abroad, all starting counties, all rounds', formatDollars(totals.abroad_total)]],
     },
   ];

@@ -1,0 +1,39 @@
+\begin{table}[htbp]
+  \centering
+  \caption{County demographics and the within-county spending share}
+  \label{tab:demographics_own_share}
+  \begin{tabular}{lccc}
+    \toprule
+     & (1) & (2) & (3) \\
+    Demographic & Raw & + County size & All variables jointly \\
+    \midrule
+    Mean commute time & -1.17*** & -2.77*** & -1.51*** \\
+     & (0.19) & (0.16) & (0.18) \\
+    Owner-occupied homes & -4.53*** & -2.22*** & -1.83*** \\
+     & (0.25) & (0.16) & (0.22) \\
+    Bachelor's degree or higher & 5.03*** & 1.93*** & 1.80*** \\
+     & (0.23) & (0.18) & (0.31) \\
+    High school diploma or higher & 2.17*** & 0.98*** & 0.23 \\
+     & (0.18) & (0.16) & (0.21) \\
+    Work from home & 1.53*** & 0.75*** & -0.06 \\
+     & (0.22) & (0.13) & (0.16) \\
+    Unemployment & 0.05 & -0.66*** & -0.31** \\
+     & (0.16) & (0.13) & (0.15) \\
+    Median age & -3.15*** & -0.60*** & 0.54 \\
+     & (0.20) & (0.16) & (0.44) \\
+    Foreign born & 3.80*** & 0.56*** & 0.05 \\
+     & (0.27) & (0.17) & (0.25) \\
+    Black & 0.23 & -0.47*** & -0.53*** \\
+     & (0.18) & (0.12) & (0.15) \\
+    \midrule
+    County size controls & No & Yes & Yes \\
+    Observations & 3,141 & 3,141 & 3,141 \\
+    $R^2$ &  &  & 0.552 \\
+    \bottomrule
+  \end{tabular}
+  \begin{minipage}{0.95\textwidth}
+    \vspace{0.3em}
+    \footnotesize
+    \textit{Notes:} Outcome is the share of a county's residents' consumer spending that stays inside the county (percentage points). Each demographic is standardized to mean 0, standard deviation 1, so coefficients are percentage points per SD. Column (1) and column (2) each report a separate bivariate regression per row; column (2) adds log population and log density as controls. Column (3) reports one multivariate regression with all rows' demographics and the same two size controls together. Heteroskedasticity-robust (HC1) standard errors in parentheses. $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$. Rows are the demographics whose column-(2) coefficient clears a Bonferroni-corrected threshold for testing 14 demographics at once (family-wise 5\%, per-test $\alpha=0.0036$); source: ACS 2021 5-year estimates and the county-to-county spending shares. Each county is one observation.
+  \end{minipage}
+\end{table}

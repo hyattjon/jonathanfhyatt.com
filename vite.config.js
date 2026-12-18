@@ -14,6 +14,7 @@ export default defineConfig({
       input: {
         main: page('./index.html'),
         circularFlow: page('./circular-flow/index.html'),
+        writingSample: page('./writing-sample/index.html'),
       },
     },
   },

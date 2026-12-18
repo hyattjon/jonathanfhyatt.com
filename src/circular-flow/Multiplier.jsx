@@ -30,6 +30,7 @@ export default function Multiplier({ data }) {
     title: names[i],
     rows: [
       ['Multiplier', `${values[i].toFixed(2)}×`],
+      ['Centrality', `${totals.centrality[i].toFixed(2)}×`],
       ['Avg tax rate where its income lands', formatPercent(totals.avg_tax_landing[i])],
       ['Lost abroad, all rounds', formatPercent(totals.abroad_lost[i])],
       ['Its own tax rate', formatPercent(tax[i])],

@@ -36,7 +36,9 @@ export function buildMatrix(buffer, n, { lo, hi, levels }) {
   return M;
 }
 
-// Follow $1 of spending injected in county `start`. frames[k] describes round k:
+// Follow $1 of spending injected either in one county (`start` a county index, the usual case)
+// or distributed across every county at once (`start` a per-county share array summing to 1 --
+// e.g. a demographic group's share of spending in each county). frames[k] describes round k:
 //   landed          household income landing in each county in round k (round 0: the injection itself)
 //   cumulative      income landed through round k
 //   circulating     $ still being spent after round k
@@ -46,7 +48,8 @@ export function buildMatrix(buffer, n, { lo, hi, levels }) {
 // spending that goes abroad (omit for none).
 export function runFlow(M, n, tax, start, { useTax = true, rounds = ROUNDS, abroad = null } = {}) {
   let x = new Float64Array(n);
-  x[start] = 1;
+  if (typeof start === 'number') x[start] = 1;
+  else x.set(start);
   const injected = Float64Array.from(x);
   const cumulative = new Float64Array(n);
   const frames = [{

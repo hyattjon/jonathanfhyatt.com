@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bitcoin Liquidity Around a News Shock</title>
+<!--
+  Generated from writeup/main.tex (prose, equations, footnotes, references) and writeup/tables/*.tex.
+  Edit main.tex, not this file; then rerun the converter (tex_to_html.py) to refresh it.
+  - Figures load from figures/*.png, so re-saving a figure in a notebook updates the report.
+  - Equations render with MathJax from a CDN, so an internet connection is needed when opening or printing.
+  - PDF: open in Chrome and Print, Save as PDF (Letter, margins Default, background graphics on), or run from writeup/:
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --no-pdf-header-footer
+    --virtual-time-budget=15000 --print-to-pdf=report.pdf report.html
+-->
+<style>
+  :root {
+    --ink: #1d2530;
+    --ink-2: #4a5563;
+    --muted: #6b7684;
+    --faint: #8a94a1;
+    --rule: #d4dae1;
+    --rule-strong: #1d2530;
+    --accent: #1f5f66;
+    --accent-tint: #eef4f4;
+    --page-bg: #e9ecef;
+    --sans: "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --serif: Charter, "Bitstream Charter", Georgia, "Times New Roman", serif;
+  }
+
+  /* ---- Page ---------------------------------------------------------------------------------- */
+  @page {
+    size: letter;
+    margin: 0.8in 0.85in 0.85in;
+    @bottom-right { content: counter(page); font: 8.5pt var(--sans); color: #8a94a1; }
+    @bottom-left  { content: "Bitcoin Liquidity Around a News Shock"; font: 8.5pt var(--sans); color: #8a94a1; }
+  }
+  @page :first { @bottom-left { content: none; } }
+  @page fullfig { margin: 0.6in 0.65in 0.9in; }
+
+  html { background: var(--page-bg); }
+  body {
+    margin: 0;
+    font: 10.5pt/1.55 var(--sans);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    font-variant-numeric: lining-nums;
+  }
+  main {
+    background: #fff;
+    max-width: 8.5in;
+    box-sizing: border-box;
+    margin: 32px auto;
+    padding: 0.8in 0.85in 0.9in;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .08), 0 8px 24px rgba(0, 0, 0, .06);
+  }
+
+  /* ---- Cover header -------------------------------------------------------------------------- */
+  .report-header { border-bottom: 3px solid var(--accent); padding-bottom: 18pt; margin-bottom: 22pt; }
+  .eyebrow {
+    margin: 0 0 10pt;
+    font: 600 8.5pt/1 var(--sans);
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  h1 {
+    margin: 0;
+    font: 600 26pt/1.12 var(--serif);
+    color: var(--ink);
+    letter-spacing: -.005em;
+  }
+  .subtitle { margin: 8pt 0 0; font: 13pt/1.35 var(--serif); color: var(--ink-2); }
+  .byline { margin: 16pt 0 0; font-size: 9.5pt; color: var(--muted); }
+  .byline strong { color: var(--ink); font-weight: 600; }
+
+  /* ---- Sections ------------------------------------------------------------------------------ */
+  h2 {
+    margin: 26pt 0 10pt;
+    font: 600 15pt/1.25 var(--serif);
+    color: var(--ink);
+    break-after: avoid;
+  }
+  h2 .num { color: var(--accent); margin-right: .45em; font-family: var(--sans); font-weight: 600; font-size: 12pt; }
+  p { margin: 0 0 9pt; }
+
+  .summary {
+    background: var(--accent-tint);
+    border-left: 3px solid var(--accent);
+    padding: 12pt 16pt 4pt;
+    margin: 0 0 8pt;
+  }
+  .summary h2 { margin-top: 0; }
+  .placeholder { color: var(--faint); font-style: italic; }
+  .equation { display: flex; justify-content: center; position: relative; margin: 8pt 0 12pt;
+              font-family: "Latin Modern Math", "STIX Two Math", "Cambria Math", serif; font-size: 11.5pt; }
+  .equation .eqno { position: absolute; right: 0; }
+  .equation sub, .equation sup { font-size: 0.7em; }
+
+  a.xref { color: #1F3A5F; text-decoration: none; }
+  a.xref:hover { text-decoration: underline; }
+
+  /* ---- Exhibits ------------------------------------------------------------------------------ */
+  .exhibit { margin: 22pt 0 26pt; break-inside: avoid; }
+  .exhibit-num {
+    margin: 0 0 3pt;
+    font: 600 8pt/1 var(--sans);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .exhibit-title { margin: 0; font: 600 12pt/1.3 var(--serif); color: var(--ink); }
+  .exhibit-sub { margin: 3pt 0 8pt; font-size: 9pt; color: var(--muted); }
+
+  /* Figures carry their own titles and notes inside the image */
+  .figure-exhibit img {
+    display: block;
+    max-width: 100%;
+    max-height: 7.9in;             /* leaves room for the exhibit title and note on the same page */
+    width: auto;
+    height: auto;
+    margin: 0 auto;
+    mix-blend-mode: multiply;      /* the PNG's white background disappears into the page */
+  }
+  .figure-exhibit.tall { margin: 0; page: fullfig; }   /* a full-page figure, on its own page with narrower margins */
+  .figure-exhibit.tall img { max-height: 9.45in; }
+
+  table.narrow { width: auto; min-width: 62%; }
+  table.narrow td { padding-left: 22pt; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.6pt;
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  thead th {
+    font-weight: 600;
+    color: var(--ink);
+    text-align: right;
+    vertical-align: bottom;
+    padding: 0 5pt 5pt;
+    border-top: 1.5px solid var(--rule-strong);
+    border-bottom: 1px solid var(--rule-strong);
+    padding-top: 5pt;
+  }
+  thead th:first-child { text-align: left; padding-left: 0; }
+  tbody th { text-align: left; font-weight: 500; padding: 3.5pt 5pt 3.5pt 0; white-space: nowrap; }
+  tbody th.indent { padding-left: 10pt; font-weight: 400; }
+  tbody td { text-align: right; padding: 3.5pt 5pt; white-space: nowrap; }
+  tbody td:last-child, thead th:last-child { padding-right: 0; }
+  tbody tr { border-bottom: 1px solid #eef1f4; }
+  tbody tr:last-child { border-bottom: 1.5px solid var(--rule-strong); }
+  tbody tr.group th, tbody tr.group td { border-top: 1px solid var(--rule-strong); }   /* cell borders beat the row line above */
+  tbody tr.rule { border-top: 1px solid var(--rule-strong); }
+  tbody tr.rule th, tbody tr.rule td { font-weight: 600; }
+  tbody tr.panel th {
+    padding: 8pt 0 2pt;
+    font-style: italic;
+    font-weight: 500;
+    color: var(--accent);
+    border-bottom: none;
+  }
+  tbody tr.panel { border-bottom: none; }
+
+  .exhibit-source { margin-top: 6pt; font-size: 7.6pt; line-height: 1.4; color: var(--faint); }
+  .exhibit-source p { margin: 0 0 1.5pt; }
+
+  /* ---- Print --------------------------------------------------------------------------------- */
+  @media print {
+    html { background: none; }
+    main { max-width: none; margin: 0; padding: 0; box-shadow: none; }
+    body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+
+  /* ---- Added for the LaTeX-synced version ------------------------------------------------------ */
+  h3.subsection { margin: 18pt 0 6pt; font: 600 11pt/1.3 var(--sans); color: var(--ink); }
+  sup.fnref { font-size: 0.72em; line-height: 0; }
+  sup.fnref a, .fnback { color: #1F3A5F; text-decoration: none; }
+  .footnotes { margin-top: 22pt; border-top: 1px solid var(--rule); padding-top: 8pt; font-size: 8.8pt; color: var(--ink-2); }
+  .footnotes ol { padding-left: 1.4em; margin: 0; }
+  ul.references { list-style: none; padding: 0; margin: 0; }
+  ul.references li { padding-left: 1.5em; text-indent: -1.5em; margin-bottom: 6pt; }
+  ul.references a.url { color: #1F3A5F; word-break: break-all; text-decoration: none; }
+  .equation mjx-container { margin: 0 !important; }
+
+  /* ---- Added for the LaTeX-synced version ------------------------------------------------------ */
+  h3.subsection { margin: 18pt 0 6pt; font: 600 11pt/1.3 var(--sans); color: var(--ink); }
+  sup.fnref { font-size: 0.72em; line-height: 0; }
+  sup.fnref a, .fnback { color: #1F3A5F; text-decoration: none; }
+  .footnotes { margin-top: 22pt; border-top: 1px solid var(--rule); padding-top: 8pt; font-size: 8.8pt; color: var(--ink-2); }
+  .footnotes ol { padding-left: 1.4em; margin: 0; }
+  ul.references { list-style: none; padding: 0; margin: 0; }
+  ul.references li { padding-left: 1.5em; text-indent: -1.5em; margin-bottom: 6pt; }
+  ul.references a.url { color: #1F3A5F; word-break: break-all; text-decoration: none; }
+  .equation mjx-container { margin: 0 !important; }
+</style>
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+                     svg: { fontCache: 'global' } };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head>
+<body>
+<main>
+
+<header class="report-header">
+  <h1>Bitcoin Liquidity Around a News Shock</h1>
+  <p class="subtitle">Trading costs on eight Bitcoin exchanges when Nvidia reinstated Jensen Huang, November 23, 2026</p>
+  <p class="byline"><strong>Jonathan Hyatt</strong> &nbsp;·&nbsp; December 18, 2026</p>
+</header>
+
+<section id="sec-executive" class="summary">
+  <h2><span class="num">1</span>Executive summary</h2>
+  <p>Nvidia’s announcement that Jensen Huang would be reinstated as CEO reduced Bitcoin liquidity, significantly raising the cost to trade for at least half an hour on six of the seven exchanges studied. Within seconds of the announcement at 07:55:41 CT on Monday, November 23, 2026, the price of Bitcoin rose and the costs to trade jumped (<a class="xref" href="#ex1">Exhibit 1</a>). Using a difference-in-differences approach to compare the cost of a $100k order on November 23 against six control days, I find an average cost increase of 2.9 times the normal cost over the 34 minutes after the release (<a class="xref" href="#ex3">Exhibit 3</a>). The cost increase varied by exchange from no significant change on Gate to a 7.0 times cost increase on Kraken, with Coinbase, the largest exchange by dollar volume, having the cost increase by 2.4 times the norm (<a class="xref" href="#ex4">Exhibit 4</a>). Comparing the response following the announcement to 8,352 placebo estimates, I find the increase in the cost to trade to be significantly outside the range of daily fluctuations (<a class="xref" href="#ex5">Exhibit 5</a>). Buy and sell costs rose together, which is more consistent with price uncertainty than a price change eating the liquidity on one side of the book (<a class="xref" href="#ex6">Exhibit 6</a>).</p>
+</section>
+
+<section id="sec-release">
+  <h2><span class="num">2</span>Context</h2>
+  <p>At 07:55:41 CT on Monday, November 23, 2026, eleven days after Jensen Huang resigned (Whelan, Dawsey, and Ramkumar 2026), Nvidia announced that Huang would be reinstated as CEO (Nvidia 2026). Changes to company leadership like these can be accompanied by responses in general financial markets, even for assets that are not directly connected to the company in question. To test whether the announcement affected market liquidity for the Bitcoin to US dollar (BTC-USD) trading pair, I recorded real-time order book feeds of eight exchanges from November 22 to November 28 (the announcement day and six days around it). From these feeds, I computed the second-by-second cost to buy or sell $100k of Bitcoin, and the average of the two, on each exchange. For each exchange \(e\) at second \(s\), the costs are measured as</p>
+  <div class="equation" id="eq-cost">\[c^{\text{buy}}_{es} = \frac{\bar{p}^{\,\text{buy}}_{es} - m_{es}}{m_{es}} \times 10^{4}, \qquad c^{\text{sell}}_{es} = \frac{m_{es} - \bar{p}^{\,\text{sell}}_{es}}{m_{es}} \times 10^{4}, \qquad c_{es} = \tfrac{1}{2}\left(c^{\text{buy}}_{es} + c^{\text{sell}}_{es}\right),\]<span class="eqno">(1)</span></div>
+  <p>where \(m_{es}\) is the mid-price, \(\bar p^{\,\text{buy}}_{es}\) and \(\bar p^{\,\text{sell}}_{es}\) are the average fill prices of a $100k market buy and sell, \(c_{es}\) is the cost per side shown in the exhibits, and multiplying by \(10^{4}\) expresses each cost in basis points (hundredths of a percent). <a class="xref" href="#ex1">Exhibit 1</a> shows the price of Bitcoin in thousands of dollars and the cost per side to trade $100k of Bitcoin on each exchange. Immediately after the announcement, the price jumped along with the costs to trade, with some variation across exchanges.</p>
+  <figure id="ex1" class="exhibit figure-exhibit tall">
+    <img src="figures/exhibit9_event_costs.png" alt="Exhibit 1">
+  </figure>
+</section>
+
+<section id="sec-background">
+  <h2><span class="num">3</span>The exchanges and baseline costs</h2>
+  <p>The trading volume is very concentrated, with almost 50% coming from a single exchange (Coinbase) and almost 90% on just three exchanges (<a class="xref" href="#ex2">Exhibit 2</a>). Six out of the eight exchanges serve US-based traders, while Bitfinex and Gate are only accessible to traders based outside of the US. On a normal day, the cost of a $100k market order is around one basis point or less per side on the four largest exchanges. The spread on these books measures about one cent, so almost all of the trading cost comes from the shape of the book.</p>
+  <!-- table:exchanges (generated from writeup/tables/exchanges.tex; refresh, do not hand-edit) -->
+  <figure id="ex2" class="exhibit table-exhibit">
+    <p class="exhibit-num">Exhibit 2</p>
+    <h3 class="exhibit-title">The exchanges in the sample</h3>
+    <p class="exhibit-sub">BTC-USD, Nov 22–28, 2026; spread, cost and fee in bps per side</p>
+    <table>
+      <thead><tr><th>Exchange</th><th>Serves US</th><th>Volume share (%)</th><th>Depth ($000s)</th><th>Half spread</th><th>Cost of $100k order</th><th>Taker fee</th></tr></thead>
+      <tbody>
+        <tr><th>Coinbase</th><td>Yes</td><td>47.9</td><td>3,173</td><td>0.001</td><td>1.01</td><td>90</td></tr>
+        <tr><th>Crypto.com</th><td>Yes</td><td>24.2</td><td>712</td><td>0.001</td><td>0.93</td><td>50</td></tr>
+        <tr><th>Kraken</th><td>Yes</td><td>17.6</td><td>8,544</td><td>0.008</td><td>0.65</td><td>80</td></tr>
+        <tr><th>Bitstamp</th><td>Yes</td><td>5.5</td><td>3,650</td><td>0.001</td><td>0.56</td><td>40</td></tr>
+        <tr><th>Gemini</th><td>Yes</td><td>0.4</td><td>732</td><td>0.193</td><td>2.37</td><td>40</td></tr>
+        <tr><th>Binance.US</th><td>Yes</td><td>0.4</td><td>295</td><td>0.002</td><td>4.96</td><td>2</td></tr>
+        <tr class="rule"><th>Bitfinex</th><td>No</td><td>4.0</td><td>651</td><td>1.263</td><td>5.13</td><td>0</td></tr>
+        <tr><th>Gate</th><td>No</td><td>&lt;0.1</td><td>10</td><td>8.417</td><td>75.38</td><td>10</td></tr>
+      </tbody>
+    </table>
+    <figcaption class="exhibit-source"><p>Source: author’s capture of public exchange websocket feeds, Nov 22–28, 2026 (UTC).</p><p>Note: Volume share: share of the sample’s $10.3bn dollar volume. Depth: quotes within 10 bps of the mid, both sides. Half spread and cost of a $100k order are medians; the cost is the half spread plus the price impact of walking the book (average of a market buy and a market sell). Taker fees are published entry-tier rates (data/fees.csv); high-volume traders pay less. Bitfinex and Gate do not serve US customers.</p></figcaption>
+  </figure>
+  <!-- /table:exchanges -->
+</section>
+
+<section id="sec-shock"><a id="sec-method"></a>
+  <h2><span class="num">4</span>Liquidity fell after the announcement, and no control morning has close to the same effect</h2>
+  <p>Liquidity dropped and the cost to trade increased by an average of 2.9 times normal starting immediately following the announcement and continuing for the next 34 minutes. The effect of the announcement on the cost to trade is identified by a difference-in-differences approach using the following regression.</p>
+  <div class="equation" id="eq-did">\[y_{edt} = \alpha_d + \gamma_t + \beta_e \left(\text{Nov23}_d \times \text{Post}_t\right) + \varepsilon_{edt},\]<span class="eqno">(2)</span></div>
+  <p>where \(y_{edt}\) is the log of the median per-second cost \(c_{es}\) (Equation (1)) of a $100k market order in minute \(t\) on day \(d\) on exchange \(e\), \(\alpha_d\) is the day fixed effect, \(\gamma_t\) is the minute fixed effect, \(\text{Nov23}_d\) equals 1 on November 23, \(\text{Post}_t\) equals 1 for minutes 0 to 33, \(\beta_e\) is the effect on the cost to trade for the 34 minutes after the announcement, and \(\varepsilon_{edt}\) is the error term. Minute 0 starts at 07:55:41 CT on every day, and the window runs from minute \(-30\) to minute 33. The regression is estimated separately for each exchange, and the change in cost as a multiple is computed as \(e^{\beta_e}\).</p>
+  <p>I exclude Gemini because the exchange feed became delayed and sent messages up to four minutes late after the announcement (<a class="xref" href="#sec-caveats">Appendix A</a>). I compute the average effect as the geometric mean of the seven exchange estimates (\(e^{\bar{\beta}}\)).</p>
+  <p>If the news had no effect, I would expect \(y_{edt}\) to fall in the same range on after the announcement as it did in the control days. <a class="xref" href="#ex3">Exhibit 3</a> shows the costs in the range of a normal morning before the announcement. Another potential threat to identification is another announcement or event happening at the same time that affects the cost to trade. The real-time nature of the data makes this unlikely, and I found no other announcements that would reasonably affect the price or cost to trade.<sup class="fnref"><a href="#fn1" id="fnref1">1</a></sup> The point estimate for \(\beta_{e}\) estimates the effect of the news, after controlling for time of day and specific day trends.</p>
+  <p>The cost to trade stayed within the normal range for the 30 minutes before the release. Within the first five minutes following the announcement the cost to trade peaked at 6.5 times normal and continued outside of the ordinary morning range for at least the next 34 minutes (<a class="xref" href="#ex3">Exhibit 3</a>).</p>
+  <figure id="ex3" class="exhibit figure-exhibit">
+    <img src="figures/its_pooled_path.png" alt="Exhibit 3">
+  </figure>
+  <p>The change to the cost to trade varied by exchange with Kraken showing the largest increase in cost at 7.0 times normal to almost no change in cost on Gate (<a class="xref" href="#ex4">Exhibit 4</a>). The two exchanges with the smallest change in cost are not available for US customers and potentially represent a different market. More research needs to be done before any conclusive statement can be made.</p>
+  <figure id="ex4" class="exhibit figure-exhibit">
+    <img src="figures/its_effect_by_exchange.png" alt="Exhibit 4">
+  </figure>
+  <p>Normal standard errors would underestimate the standard error because each minute is correlated with the minutes around it while clustered standard errors rely on having multiple treated days to determine significance. Hence, I use a placebo test to test whether \(\beta_{e}\) is significant at the 1% significance level. To implement the placebo test, I use each control day as a placebo event day and compare each minute as the announcement minute. The process results in 8,352 placebo estimates per exchange. None of the placebo estimates observe an average effect as large as the post announcement cost increase, with the largest cost change being 1.9 times normal. Gate was the only exchange that observed a similar cost change in any placebo test (<a class="xref" href="#ex5">Exhibit 5</a>; <a class="xref" href="#sec-appendix-event-study">Appendix A</a>).</p>
+  <figure id="ex5" class="exhibit figure-exhibit">
+    <img src="figures/its_placebo.png" alt="Exhibit 5">
+  </figure>
+</section>
+
+<section id="sec-sides">
+  <h2><span class="num">5</span>Why liquidity fell: both sides of the book thinned</h2>
+  <p>Because the cost is measured relative to the mid-price, a price change alone does not change the cost to trade if the shape of the book stays the same. The mid-price is the midpoint between the highest bid and the lowest ask, and with spreads this narrow, nearly all of the cost to trade comes from the depth of the orders on each side of the book. When the price moves, it usually does so by eating through the orders on one side of the book, which raises the cost to trade on that side only. After the announcement, however, the cost to trade rose on both sides of the book (<a class="xref" href="#ex6">Exhibit 6</a>). Instead of a price move eating through one side, it appears that market makers pulled orders from both sides as the price fluctuated, which is more consistent with uncertainty about the price than with a price change alone. A similar reaction has been documented in the US Treasury market around macroeconomic announcements (Fleming and Remolona 1997).</p>
+  <!-- table:event_sides (generated from writeup/tables/event_sides.tex; refresh, do not hand-edit) -->
+  <figure id="ex6" class="exhibit table-exhibit">
+    <p class="exhibit-num">Exhibit 6</p>
+    <h3 class="exhibit-title">Liquidity thinned on both sides at once, except on Gemini and Gate</h3>
+    <p class="exhibit-sub">Median cost per side of a $100k market buy and sell (bps of mid), Nov 23, 2026</p>
+    <table>
+      <thead><tr><th>Exchange</th><th>Buy, before</th><th>Sell, before</th><th>Buy, first 5 min</th><th>Sell, first 5 min</th><th>Buy, 5–15 min</th><th>Sell, 5–15 min</th></tr></thead>
+      <tbody>
+        <tr><th>Bitstamp</th><td>0.44</td><td>0.40</td><td>4.53</td><td>5.07</td><td>1.58</td><td>2.03</td></tr>
+        <tr><th>Kraken</th><td>0.26</td><td>0.52</td><td>5.74</td><td>6.11</td><td>3.11</td><td>3.99</td></tr>
+        <tr><th>Crypto.com</th><td>0.27</td><td>0.62</td><td>2.45</td><td>2.90</td><td>1.53</td><td>1.94</td></tr>
+        <tr><th>Coinbase</th><td>0.56</td><td>1.23</td><td>4.04</td><td>3.51</td><td>1.73</td><td>2.31</td></tr>
+        <tr><th>Gemini</th><td>6.28</td><td>4.76</td><td>8.06</td><td>10.25</td><td>56.07</td><td>10.72</td></tr>
+        <tr><th>Binance.US</th><td>4.45</td><td>5.09</td><td>37.58</td><td>35.54</td><td>12.36</td><td>14.71</td></tr>
+        <tr><th>Bitfinex</th><td>4.99</td><td>5.85</td><td>13.81</td><td>13.30</td><td>8.99</td><td>9.39</td></tr>
+        <tr><th>Gate</th><td>81.50</td><td>86.39</td><td>106.42</td><td>68.00</td><td>71.20</td><td>81.15</td></tr>
+      </tbody>
+    </table>
+    <figcaption class="exhibit-source"><p>Source: author’s capture of public exchange websocket feeds, Nov 22–28, 2026 (UTC). Nvidia press release: GlobeNewswire.</p><p>Note: Before: 07:40:41–07:55:39 CT. First 5 min: 07:55:40–08:00:39 CT, from the start of the price move, one second before Nvidia’s press release (07:55:41 CT). 5–15 min: 08:00:40–08:10:41 CT. Every 1-second order-book snapshot.</p></figcaption>
+  </figure>
+  <!-- /table:event_sides -->
+</section>
+
+<section id="sec-conclusion">
+  <h2><span class="num">6</span>Conclusion</h2>
+  <p>Nvidia’s announcement that Jensen Huang would be reinstated as CEO significantly decreased liquidity in the Bitcoin to US dollar trading market in six of the seven exchanges observed. The cost to trade was 2.9 times larger on average in the 34 minutes following the announcement compared to the control days. Liquidity dropped on both the bid and ask sides of the market, which is more consistent with price uncertainty than a price change alone. A trader looking to trade in response to this announcement faces higher trading costs and more price uncertainty when compared with normal trading times.</p>
+</section>
+
+<section class="footnotes">
+  <ol>
+    <li id="fn1">The announcements closest to the Nvidia announcement were CrowdStrike’s 8-K filings on its quarterly earnings and its Zscaler deal at 05:04 and 05:15 CT (CrowdStrike 2026a, 2026b), the Chicago Fed National Activity Index at 07:30 CT (Federal Reserve Bank of Chicago 2026), and the flash purchasing managers’ indexes (PMIs) at 08:45 CT (S&amp;P Global Market Intelligence 2026); no jump in price or cost to trade was observed at those times. <a href="#fnref1" class="fnback">↩</a></li>
+  </ol>
+</section>
+
+<section id="sec-references" style="break-before: page">
+  <h2>References</h2>
+  <ul class="references">
+    <li>CrowdStrike Holdings, Inc. 2026a. Form 8-K, Item 2.02 (third-quarter fiscal 2027 results). Filed with the US Securities and Exchange Commission, accepted November 23, 2026, 06:04:51 ET. <a class="url" href="https://www.sec.gov/Archives/edgar/data/1535527/000153552726000035/0001535527-26-000035-index.html">https://www.sec.gov/Archives/edgar/data/1535527/000153552726000035/0001535527-26-000035-index.html</a>.</li>
+    <li>CrowdStrike Holdings, Inc. 2026b. Form 8-K, Item 1.01 (agreement to acquire Zscaler). Filed with the US Securities and Exchange Commission, accepted November 23, 2026, 06:15:28 ET. <a class="url" href="https://www.sec.gov/Archives/edgar/data/1535527/000110465926130785/0001104659-26-130785-index.html">https://www.sec.gov/Archives/edgar/data/1535527/000110465926130785/0001104659-26-130785-index.html</a>.</li>
+    <li>Federal Reserve Bank of Chicago. 2026. “Chicago Fed National Activity Index, October 2026.” Data release, November 23, 2026, 8:30 a.m. ET. <a class="url" href="https://www.chicagofed.org/cfnai">https://www.chicagofed.org/cfnai</a>.</li>
+    <li>Fleming, Michael J., and Eli M. Remolona. 1997. “Price Formation and Liquidity in the U.S. Treasury Market: Evidence from Intraday Patterns Around Announcements.” Staff Report 27, Federal Reserve Bank of New York. <a class="url" href="https://www.newyorkfed.org/research/staff_reports/sr27">https://www.newyorkfed.org/research/staff_reports/sr27</a>.</li>
+    <li>Nvidia Corporation. 2026. “NVIDIA Board Reinstates Jensen Huang as President, CEO and Board Director.” Press release, GlobeNewswire, November 23, 2026. <a class="url" href="https://www.globenewswire.com/news-release/2026/11/23/3408381/0/en/NVIDIA-Board-Reinstates-Jensen-Huang-as-President-CEO-and-Board-Director.html">https://www.globenewswire.com/news-release/2026/11/23/3408381/0/en/NVIDIA-Board-Reinstates-Jensen-Huang-as-President-CEO-and-Board-Director.html</a>.</li>
+    <li>S&amp;P Global Market Intelligence. 2026. “US Flash PMI Indicates Still Elevated but Cooling Business Activity Growth and Price Pressures.” Economics commentary, November 23, 2026. <a class="url" href="https://www.spglobal.com/market-intelligence/en/news-insights/research/2026/11/us-flash-pmi-indicates-still-elevated-but-cooling-business-activity-growth-and-price-pressures">https://www.spglobal.com/market-intelligence/en/news-insights/research/2026/11/us-flash-pmi-indicates-still-elevated-but-cooling-business-activity-growth-and-price-pressures</a>.</li>
+    <li>Whelan, Robbie, Josh Dawsey, and Amrith Ramkumar. 2026. “Jensen Huang Has Been Ousted as Nvidia CEO.” <em>The Wall Street Journal</em>, November 12, 2026. <a class="url" href="https://www.wsj.com/business/nvidia-is-preparing-to-oust-nvidia-ceo-jensen-huang-30f421ad">https://www.wsj.com/business/nvidia-is-preparing-to-oust-nvidia-ceo-jensen-huang-30f421ad</a>.</li>
+  </ul>
+</section>
+
+<section id="sec-appendix-event-study" style="break-before: page">
+  <h2><span class="num">A</span>Supporting exhibits</h2>
+  <p>This appendix includes the supporting exhibits for the results in Section 4 and notes on the data. Using only November 23, <a class="xref" href="#exA1">Exhibit A1</a> shows that the median cost to trade rose between 1.6 and 5.5 times in the 34 minutes after the announcement on every exchange except Gate, with most of the increase gone by late morning (11:00–12:00 CT). <a class="xref" href="#exA2">Exhibit A2</a> shows the data quality on each exchange, with Coinbase having the most trades, Gate having only a few thousand trades in the week and new quotes in only 22% of seconds, and Bitfinex’s price measuring about 16 bps above the other exchanges. <a class="xref" href="#exA3">Exhibit A3</a> compares the cost to trade on November 23 to the range of the six control days on each exchange, with the cost staying within the range before the announcement and moving outside of it after the announcement. <a class="xref" href="#exA4">Exhibit A4</a> shows the placebo test for each exchange, with the November 23 effect larger than every placebo estimate on six exchanges and Gate being the only exchange with placebo estimates as large (\(p = 0.05\)). <a class="xref" href="#exA5">Exhibit A5</a> shows the minute-by-minute cost to trade on each exchange compared to the range of ordinary mornings, with Gate showing the shortest increase after the announcement.</p>
+  <!-- table:reinstatement_liquidity (generated from writeup/tables/reinstatement_liquidity.tex; refresh, do not hand-edit) -->
+  <figure id="exA1" class="exhibit table-exhibit">
+    <p class="exhibit-num">Exhibit A1</p>
+    <h3 class="exhibit-title">Large-order costs rose 2–5 times after the reinstatement news</h3>
+    <p class="exhibit-sub">Median cost per side of a $100k market order (bps of mid), Nov 23, 2026, Central time</p>
+    <table>
+      <thead><tr><th>Exchange</th><th>Before (07:25–07:55)</th><th>After (07:55:40–08:30)</th><th>Later (11:00–12:00)</th><th>After / before</th></tr></thead>
+      <tbody>
+        <tr><th>Crypto.com</th><td>0.53</td><td>1.80</td><td>0.93</td><td>3.4x</td></tr>
+        <tr><th>Bitstamp</th><td>0.56</td><td>1.86</td><td>0.66</td><td>3.3x</td></tr>
+        <tr><th>Kraken</th><td>0.66</td><td>3.60</td><td>1.07</td><td>5.4x</td></tr>
+        <tr><th>Coinbase</th><td>0.95</td><td>1.92</td><td>1.01</td><td>2.0x</td></tr>
+        <tr><th>Gemini</th><td>4.47</td><td>24.48</td><td>2.61</td><td>5.5x</td></tr>
+        <tr><th>Binance.US</th><td>4.81</td><td>12.38</td><td>6.57</td><td>2.6x</td></tr>
+        <tr><th>Bitfinex</th><td>5.47</td><td>8.69</td><td>4.63</td><td>1.6x</td></tr>
+        <tr><th>Gate</th><td>79.05</td><td>83.76</td><td>79.31</td><td>1.1x</td></tr>
+      </tbody>
+    </table>
+    <figcaption class="exhibit-source"><p>Source: author’s capture of public exchange websocket feeds, Nov 22–28, 2026 (UTC). Nvidia press release: GlobeNewswire. 8-K: SEC EDGAR.</p><p>Note: Every 1-second order-book snapshot in each window. Nvidia’s press release was published on GlobeNewswire at 07:55:41 CT; the BTC price began moving at 07:55:40 CT, and the SEC accepted the 8-K at 07:57:54 CT. The after window starts at the price move.</p></figcaption>
+  </figure>
+  <!-- /table:reinstatement_liquidity -->
+  <!-- table:data_quality (generated from writeup/tables/data_quality.tex; refresh, do not hand-edit) -->
+  <figure id="exA2" class="exhibit table-exhibit">
+    <p class="exhibit-num">Exhibit A2</p>
+    <h3 class="exhibit-title">Data quality by exchange</h3>
+    <p class="exhibit-sub">BTC-USD, Nov 22–28, 2026</p>
+    <table>
+      <thead><tr><th></th><th>Coinbase</th><th>Crypto.com</th><th>Kraken</th><th>Bitstamp</th><th>Gemini</th><th>Binance.US</th><th>Bitfinex</th><th>Gate</th></tr></thead>
+      <tbody>
+        <tr><th>Trades (000s)</th><td>8,539</td><td>2,153</td><td>1,115</td><td>350</td><td>83</td><td>461</td><td>528</td><td>4</td></tr>
+        <tr><th>Median trade ($)</th><td>10</td><td>563</td><td>25</td><td>101</td><td>5</td><td>30</td><td>21</td><td>186</td></tr>
+        <tr><th>Mean trade ($)</th><td>578</td><td>1,156</td><td>1,624</td><td>1,633</td><td>511</td><td>90</td><td>782</td><td>343</td></tr>
+        <tr><th>Price vs. other exchanges (bps)</th><td>−1.37</td><td>0.34</td><td>−0.71</td><td>−1.22</td><td>−0.08</td><td>0.67</td><td>15.69</td><td>0.46</td></tr>
+        <tr><th>Seconds updated (%)</th><td>99.9</td><td>93.7</td><td>91.6</td><td>89.4</td><td>71.9</td><td>46.1</td><td>88.0</td><td>21.8</td></tr>
+        <tr><th>Median quote age (s)</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>3</td></tr>
+      </tbody>
+    </table>
+    <figcaption class="exhibit-source"><p>Source: author’s capture of public exchange websocket feeds, Nov 22–28, 2026 (UTC).</p><p>Note: Price vs. other exchanges is the exchange’s mid-price minus the median mid across exchanges. Price and quote age are time-weighted medians over a 1-second grid. Seconds updated is the share of seconds with a new best quote.</p></figcaption>
+  </figure>
+  <!-- /table:data_quality -->
+  <figure id="exA3" class="exhibit figure-exhibit">
+    <p class="exhibit-num">Exhibit A3</p>
+    <h3 class="exhibit-title">On Nov 23, costs left the range of the control days at the release</h3>
+    <p class="exhibit-sub">Cost per side of a $100k market order (bps, log scale), minute medians; grey band: range across six control days</p>
+    <img src="figures/its_first_look.png" alt="Exhibit A3: On Nov 23, costs left the range of the control days at the release">
+    <figcaption class="exhibit-source"><p>Source: author’s capture of public exchange websocket feeds, Nov 22–28, 2026 (UTC).</p><p>Note: Gemini’s Nov 23 books after the release are omitted (feed up to 4 minutes late, no exchange timestamp).</p></figcaption>
+  </figure>
+  <figure id="exA4" class="exhibit figure-exhibit">
+    <p class="exhibit-num">Exhibit A4</p>
+    <h3 class="exhibit-title">Six exchanges’ effects exceed every placebo; Gate’s does not</h3>
+    <p class="exhibit-sub">Placebo difference-in-differences (grey) and the Nov 23 effect (line), by exchange</p>
+    <img src="figures/its_placebo_by_exchange.png" alt="Exhibit A4: Six exchanges&#x27; effects exceed every placebo; Gate&#x27;s does not">
+    <figcaption class="exhibit-source"><p>Source: author’s capture of public exchange websocket feeds, Nov 22–28, 2026 (UTC).</p><p>Note: Placebos: each control day as the event day, with the event at every minute of the day. p: share of placebos at least as large as the Nov 23 effect.</p></figcaption>
+  </figure>
+  <figure id="exA5" class="exhibit figure-exhibit">
+    <p class="exhibit-num">Exhibit A5</p>
+    <h3 class="exhibit-title">Nov 23 leaves the range of ordinary mornings at the release and does not return</h3>
+    <p class="exhibit-sub">Cost of a $100k order relative to other days and to the 30 minutes before each event time; grey band: middle 95% of placebo paths</p>
+    <img src="figures/its_placebo_paths.png" alt="Exhibit A5: Nov 23 leaves the range of ordinary mornings at the release and does not return">
+    <figcaption class="exhibit-source"><p>Source: author’s capture of public exchange websocket feeds, Nov 22–28, 2026 (UTC).</p><p>Note: Gate’s spike at the release is brief, consistent with its placebo p of 0.05.</p></figcaption>
+  </figure>
+  <h3 class="subsection" id="sec-caveats">Data notes</h3>
+  <p>After the announcement, several exchange feeds were delayed. Crypto.com’s messages arrived 2 to 30 seconds late for about 10 minutes and Kraken’s arrived 10 to 14 seconds late for about 2 minutes, but both exchanges include an exchange timestamp, so the late messages are still placed at the correct time. Gemini’s feed sent messages up to four minutes late without an exchange timestamp, so I exclude Gemini’s data after the announcement on November 23. Bitfinex’s order books also do not include an exchange timestamp, but its trade feed showed no delay, so the time each message arrived is within about 0.1 seconds of the exchange time.</p>
+  <p>Some data are missing rather than late. Crypto.com had a usable order book in only 7 to 30% of seconds in the first 10 minutes after the announcement, and Kraken had a usable book in 17% and 58% of seconds in the second and third minutes. The missing seconds are probably the most volatile, so the estimates for these two exchanges likely understate the true effect. Crypto.com’s feed shows only the 50 best orders on each side of the book, so its depth in <a class="xref" href="#ex2">Exhibit 2</a> is understated.</p>
+  <p>Every market studied is Bitcoin quoted in US dollars, and markets quoted in Tether (USDT) were collected but are excluded. <a class="xref" href="#ex1">Exhibits 1</a> and <a class="xref" href="#ex6">6</a> use the time each quote reached my computer, which ran about 0.1 seconds behind the exchange clocks.</p>
+</section>
+
+</main>
+</body>
+</html>

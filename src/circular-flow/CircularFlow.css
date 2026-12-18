@@ -79,6 +79,34 @@
   min-width: 0;
 }
 
+/* "Design a policy" intro: spans every column of the .flow-controls grid, so it reads as a plain-
+   language explainer above the (initially hidden) detailed fields, not just another field. */
+.flow-policy-intro {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: var(--space-3);
+  max-width: var(--max-width);
+}
+
+.flow-policy-intro__title {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+}
+
+.flow-policy-intro p {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  line-height: var(--line-height-relaxed);
+}
+
+.flow-policy-intro strong {
+  color: var(--color-text-primary);
+}
+
+.flow-policy-intro .flow-btn {
+  justify-self: start;
+}
+
 .flow-field > label,
 .flow-field > legend {
   font-size: var(--font-size-xs);
@@ -92,7 +120,8 @@
 .flow-field input[type='text'],
 .flow-field input:not([type]),
 .flow-field input[type='number'],
-.flow-field input[list] {
+.flow-field input[list],
+.flow-field select {
   width: 100%;
   min-height: var(--tap-target);
   padding: var(--space-2) var(--space-3);
@@ -101,6 +130,10 @@
   background: var(--color-surface);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-sm);
+}
+
+.flow-field--group select {
+  margin-top: var(--space-1);
 }
 
 .flow-field__hint {
@@ -227,6 +260,14 @@
   font-weight: var(--font-weight-medium);
   fill: var(--color-text-secondary);
   pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  /* The SVG scales as a whole (viewBox is fixed), so this text shrinks with the map; a font-size
+     set in the same SVG-unit coordinate space compensates once the map itself is much narrower. */
+  .flow-map__marker-label {
+    font-size: 26px;
+  }
 }
 
 .flow-map__tooltip {
@@ -421,6 +462,124 @@
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
   margin-bottom: var(--space-4);
+}
+
+/* Static regression figures (Demographics section) */
+.flow-figure {
+  margin-top: var(--space-8);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.flow-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+}
+
+.flow-figure figcaption {
+  margin-top: var(--space-3);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+/* Regression table (standard economics format: horizontal rules only, coefficient over SE) */
+.reg-table-wrap {
+  margin-top: var(--space-8);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow-x: auto;
+}
+
+.reg-table-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-4);
+}
+
+.reg-table-header .flow-side__title {
+  margin: 0;
+}
+
+.reg-table__scroll-hint {
+  display: none;
+  font-size: var(--font-size-xs);
+  font-style: italic;
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-2);
+}
+
+@media (max-width: 640px) {
+  .reg-table__scroll-hint {
+    display: block;
+  }
+}
+
+.reg-table {
+  width: 100%;
+  min-width: 32rem;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.reg-table thead tr:first-child th {
+  border-top: calc(var(--border-width) * 2) solid var(--color-text-primary);
+  padding-top: var(--space-2);
+}
+
+.reg-table thead tr:last-child th {
+  border-bottom: var(--border-width) solid var(--color-border);
+  padding-bottom: var(--space-2);
+}
+
+.reg-table th,
+.reg-table td {
+  padding: var(--space-1) var(--space-3) var(--space-1) 0;
+  text-align: left;
+  font-weight: var(--font-weight-normal);
+  color: var(--color-text-primary);
+}
+
+.reg-table__num {
+  text-align: center;
+}
+
+.reg-table__se {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.reg-table tbody th {
+  padding-top: var(--space-3);
+}
+
+.reg-table tfoot th,
+.reg-table tfoot td {
+  padding-top: var(--space-2);
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.reg-table tfoot tr:last-child th,
+.reg-table tfoot tr:last-child td {
+  border-bottom: calc(var(--border-width) * 2) solid var(--color-text-primary);
+  padding-bottom: var(--space-2);
+}
+
+.reg-table__notes {
+  margin-top: var(--space-4);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  line-height: var(--line-height-normal);
 }
 
 /* Side panel */

@@ -1,3 +1,24 @@
+# jonathanfhyatt.com
+
+## TODO: Circular Flow leaderboard setup (blocking)
+
+The `/circular-flow/` page's leaderboard feature (highest income multiplier found, shared
+across visitors) is designed but not yet implemented — it's blocked on a Supabase project that
+only the site owner can create. See `.claude/plans/` conversation history for the full design;
+short version, still to do:
+
+1. Create a free Supabase project at [supabase.com](https://supabase.com).
+2. Enable **Anonymous Sign-ins**: Authentication → Sign In / Providers → Anonymous Sign-ins.
+3. Run `supabase/leaderboard.sql` (already in this repo) once, in that project's SQL Editor.
+4. Get the **Project URL** and **`anon` public key** (Project Settings → API) and hand them to
+   Claude — the anon key is safe to share/commit-adjacent, it's meant to ship in the public
+   client bundle; Row Level Security (already in the SQL file) is what actually protects writes.
+5. Once implemented, the same two values also need to be added as **GitHub Actions repo
+   secrets** (Settings → Secrets and variables → Actions) and referenced in
+   `.github/workflows/deploy.yml`'s build step — local `.env.local` alone only covers `npm run dev`/`build` run by hand, not the CI build that actually deploys the live site.
+
+---
+
 # React + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.

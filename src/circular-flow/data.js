@@ -28,10 +28,11 @@ async function fetchBytes(name, onProgress) {
 }
 
 export async function loadCircularFlow(onProgress) {
-  const [meta, geo, totals, buffer] = await Promise.all([
+  const [meta, geo, totals, groups, buffer] = await Promise.all([
     fetch(`${DATA_URL}meta.json`).then(r => r.json()),
     fetch(`${DATA_URL}counties.json`).then(r => r.json()),
     fetch(`${DATA_URL}totals.json`).then(r => r.json()),
+    fetch(`${DATA_URL}groups.json`).then(r => r.json()),
     fetchBytes('flow.bin.gz', onProgress),
   ]);
   const M = buildMatrix(buffer, meta.n, meta.quant);
@@ -41,5 +42,11 @@ export async function loadCircularFlow(onProgress) {
   if (meta.abroad.length !== meta.n || totals.store.length !== meta.n || totals.income.length !== meta.n) {
     throw new Error('county totals do not match the county list');
   }
-  return { n: meta.n, fips: meta.fips, names: meta.names, tax: meta.tax, abroad: meta.abroad, geo, totals, M };
+  if (groups.population.length !== meta.n || groups.groups.some(g => g.shares.length !== meta.n)) {
+    throw new Error('policy groups do not match the county list');
+  }
+  return {
+    n: meta.n, fips: meta.fips, names: meta.names, tax: meta.tax, abroad: meta.abroad, geo, totals,
+    groups: groups.groups, population: groups.population, M,
+  };
 }

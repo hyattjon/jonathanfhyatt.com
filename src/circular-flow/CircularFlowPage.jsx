@@ -5,6 +5,8 @@ import CountyMap from './CountyMap';
 import Legend from './Legend';
 import Overview from './Overview';
 import Multiplier from './Multiplier';
+import Centrality from './Centrality';
+import Demographics from './Demographics';
 import { loadCircularFlow } from './data';
 import { ROUNDS, max, runFlow, sum, topIndices } from './model';
 import { makeColorScale, readPalette } from './colorScale';
@@ -15,6 +17,16 @@ const DECADES = 4; // the color scale spans this many powers of ten below its to
 const PRESETS = [100, 10_000, 1_000_000];
 const SPEEDS = { Slow: 1400, Normal: 800, Fast: 350 };
 const TOP_COUNT = 8;
+const MODES = { county: 'A county', group: 'A group of people' };
+const CATEGORIES = { income: 'Income', education: 'Education', state: 'State' };
+const CATEGORY_HINTS = {
+  income: "Households whose income is below a chosen amount, based on 2021 Census data. The money is "
+    + 'split across counties by how many households there qualify.',
+  education: 'Adults at a chosen level of schooling, based on 2021 Census data. The money is split '
+    + 'across counties by how many adults there qualify.',
+  state: "Everyone living in one U.S. state. The money is split across that state's counties by "
+    + 'population.',
+};
 
 function Intro() {
   return (
@@ -76,22 +88,60 @@ function Status({ load, retry }) {
 }
 
 function Explorer({ data }) {
-  const { n, fips, names, tax, abroad, geo, M } = data;
+  const { n, fips, names, tax, abroad, geo, groups, population, totals, M } = data;
   const palette = useMemo(() => readPalette(), []);
   const reduceMotion = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches, []);
   const nameIndex = useMemo(() => new Map(names.map((name, i) => [name, i])), [names]);
+  const groupsByCategory = useMemo(() => ({
+    income: groups.filter(g => g.category === 'income'),
+    education: groups.filter(g => g.category === 'education'),
+  }), [groups]);
+  const stateOptions = useMemo(() => {
+    const seen = new Map();
+    for (let i = 0; i < n; i++) {
+      const code = fips[i].slice(0, 2);
+      if (!seen.has(code)) seen.set(code, names[i].split(', ').pop());
+    }
+    return Array.from(seen, ([code, name]) => ({ code, name })).sort((a, b) => a.name.localeCompare(b.name));
+  }, [fips, names, n]);
 
   const [start, setStart] = useState(() => Math.max(0, fips.indexOf(DEFAULT_COUNTY)));
   const [query, setQuery] = useState(names[start]);
+  const [mode, setMode] = useState('county'); // 'county' | 'group'
+  const [category, setCategory] = useState('income'); // 'income' | 'education' | 'state', when mode is 'group'
+  const [groupId, setGroupId] = useState(() => groupsByCategory.income[0]?.id);
+  const [stateFips, setStateFips] = useState(() => stateOptions[0]?.code);
   const [amount, setAmount] = useState(1_000_000);
   const [amountText, setAmountText] = useState('1000000');
+  const [designOwn, setDesignOwn] = useState(false);
   const [useTax, setUseTax] = useState(true);
   const [view, setView] = useState('round');
   const [round, setRound] = useState(0);
   const [playing, setPlaying] = useState(!reduceMotion);
   const [speed, setSpeed] = useState('Normal');
 
-  const frames = useMemo(() => runFlow(M, n, tax, start, { useTax, abroad }), [M, n, tax, abroad, start, useTax]);
+  // The starting spending distribution: a single county (the usual case), or -- when starting
+  // from a group -- every county's share of that group, either straight from groups.json
+  // (income/education, already normalized) or each county's share of a chosen state's population.
+  const startVector = useMemo(() => {
+    if (mode === 'county') return start;
+    if (category === 'state') {
+      const v = new Float64Array(n);
+      let total = 0;
+      for (let i = 0; i < n; i++) {
+        if (fips[i].slice(0, 2) === stateFips) { v[i] = population[i]; total += population[i]; }
+      }
+      if (total > 0) for (let i = 0; i < n; i++) v[i] /= total;
+      return v;
+    }
+    const chosen = groupsByCategory[category]?.find(g => g.id === groupId);
+    return chosen ? Float64Array.from(chosen.shares) : start;
+  }, [mode, category, stateFips, groupId, groupsByCategory, fips, population, n, start]);
+
+  const frames = useMemo(
+    () => runFlow(M, n, tax, startVector, { useTax, abroad }),
+    [M, n, tax, abroad, startVector, useTax],
+  );
 
   // Playback stops by itself once the last round is reached.
   const isPlaying = playing && round < ROUNDS;
@@ -104,6 +154,7 @@ function Explorer({ data }) {
   const choose = i => {
     setStart(i);
     setQuery(names[i]);
+    setMode('county'); // clicking a county (on the map, or in a "top counties" list) always switches here
     setRound(0);
     setPlaying(!reduceMotion);
   };
@@ -112,6 +163,18 @@ function Explorer({ data }) {
     const i = nameIndex.get(value);
     if (i !== undefined && i !== start) choose(i);
   };
+  const restart = () => {
+    setRound(0);
+    setPlaying(!reduceMotion);
+  };
+  const changeMode = m => { setMode(m); restart(); };
+  const changeCategory = cat => {
+    setCategory(cat);
+    if (cat !== 'state' && !groupsByCategory[cat]?.some(g => g.id === groupId)) setGroupId(groupsByCategory[cat][0]?.id);
+    restart();
+  };
+  const changeGroup = id => { setGroupId(id); restart(); };
+  const changeState = code => { setStateFips(code); restart(); };
   const setAmountValue = text => {
     setAmountText(text);
     const value = Number(text);
@@ -132,23 +195,39 @@ function Explorer({ data }) {
   const frame = frames[round];
   const values = view === 'round' ? frame.landed : frame.cumulative;
   const place = names[start];
-  const stateCode = fips[start].slice(0, 2);
-  const stateName = place.split(', ').pop();
+  // In group mode there's no single origin county to break down "own county vs. rest of state" for,
+  // so that breakdown (and its label) only applies when mode === 'county'.
+  const startLabel = mode === 'county'
+    ? place
+    : category === 'state'
+      ? stateOptions.find(s => s.code === stateFips)?.name
+      : groupsByCategory[category]?.find(g => g.id === groupId)?.label;
 
   const totalLanded = sum(values);
-  let inState = 0;
-  for (let j = 0; j < n; j++) if (fips[j].slice(0, 2) === stateCode) inState += values[j];
-  const ownCounty = values[start];
-  const rows = [
-    [`${place}`, ownCounty],
-    [`Rest of ${stateName}`, inState - ownCounty],
-    ['Other states', totalLanded - inState],
-  ];
+  let startBreakdown = null;
+  if (mode === 'county') {
+    const stateCode = fips[start].slice(0, 2);
+    const stateName = place.split(', ').pop();
+    let inState = 0;
+    for (let j = 0; j < n; j++) if (fips[j].slice(0, 2) === stateCode) inState += values[j];
+    const ownCounty = values[start];
+    startBreakdown = [
+      [`${place}`, ownCounty],
+      [`Rest of ${stateName}`, inState - ownCounty],
+      ['Other states', totalLanded - inState],
+    ];
+  }
   const leaders = topIndices(values, TOP_COUNT);
+  // The income multiplier for however the money started (one county, or a group's distribution
+  // across many): total household income generated per $1, over all rounds -- for a group this is
+  // automatically the group's population-weighted average, since the model is linear in `start`.
+  const multiplier = sum(frames[ROUNDS].cumulative);
 
   const viewLabel = view === 'round' ? 'Household income landing this round' : 'Household income landed through this round';
   const heading = round === 0
-    ? `${formatDollars(amount)} is spent in ${place}`
+    ? mode === 'county'
+      ? `${formatDollars(amount)} is spent in ${startLabel}`
+      : `${formatDollars(amount)} is distributed to ${startLabel}`
     : view === 'round'
       ? `Round ${round}: where the income lands`
       : `Through round ${round}: income landed so far`;
@@ -160,6 +239,7 @@ function Explorer({ data }) {
         `${formatDollars(frame.landed[i] * amount)} (${formatPercent(frame.landed[i])})`],
       ['Cumulative income', formatDollars(frame.cumulative[i] * amount)],
       ['Income tax rate', `${(tax[i] * 100).toFixed(1)}%`],
+      ['Centrality', `${totals.centrality[i].toFixed(2)}×`],
     ],
   });
 
@@ -171,12 +251,12 @@ function Explorer({ data }) {
   const abroadValue = view === 'round' ? frame.abroadRound : frame.abroad;
   const markers = [
     {
-      id: 'tax', lon: -91.0, lat: 27.4, shortLabel: 'Tax', value: taxValue,
+      id: 'tax', lon: -92.2, lat: 27.6, shortLabel: 'Tax', value: taxValue,
       title: 'Income tax', rows: [[view === 'round' ? 'Paid this round' : 'Paid through this round',
         `${formatDollars(taxValue * amount)} (${formatPercent(taxValue)})`]],
     },
     {
-      id: 'abroad', lon: -87.8, lat: 26.9, shortLabel: 'Abroad', value: abroadValue,
+      id: 'abroad', lon: -86.8, lat: 27.0, shortLabel: 'Abroad', value: abroadValue,
       title: 'Rest of world', rows: [[view === 'round' ? 'Spent abroad this round' : 'Spent abroad through this round',
         `${formatDollars(abroadValue * amount)} (${formatPercent(abroadValue)})`]],
     },
@@ -196,47 +276,116 @@ function Explorer({ data }) {
   return (
     <>
       <section className="flow-controls" aria-label="Controls">
-        <div className="flow-field">
-          <label htmlFor="flow-county">County</label>
-          <input
-            id="flow-county"
-            list="flow-counties"
-            value={query}
-            onChange={e => onQuery(e.target.value)}
-            onFocus={e => e.target.select()}
-            autoComplete="off"
-            spellCheck="false"
-          />
-          <datalist id="flow-counties">
-            {names.map(name => <option key={name} value={name} />)}
-          </datalist>
-          <p className="flow-field__hint">Type a county, or click one on the map.</p>
+        <div className="flow-policy-intro">
+          <h2 className="flow-policy-intro__title">Design a policy</h2>
+          <p>
+            This tool follows a chosen amount of spending through the economy: it becomes revenue for
+            the businesses where it&rsquo;s spent, then income for the people who work there, then
+            it&rsquo;s spent again &mdash; round after round &mdash; until it&rsquo;s all paid in taxes
+            or sent abroad.
+          </p>
+          <p>
+            Right now, <strong>{formatDollars(amount)}</strong> starts in <strong>{startLabel}</strong>.
+            {!designOwn && (
+              <> You can change the amount, start somewhere else, or spread the money across a group
+                of people instead &mdash; like everyone earning under a certain income, or a whole
+                state.</>
+            )}
+          </p>
+          <button type="button" className={`flow-btn${designOwn ? ' flow-btn--quiet' : ''}`} onClick={() => setDesignOwn(!designOwn)}>
+            {designOwn ? 'Hide options' : 'Design your own'}
+          </button>
         </div>
 
-        <div className="flow-field">
-          <label htmlFor="flow-amount">Amount spent ($)</label>
-          <input
-            id="flow-amount"
-            type="number"
-            min="1"
-            step="any"
-            inputMode="decimal"
-            value={amountText}
-            onChange={e => setAmountValue(e.target.value)}
-          />
-          <div className="flow-chips">
-            {PRESETS.map(p => (
-              <button
-                key={p}
-                type="button"
-                className={`flow-chip${amount === p ? ' flow-chip--on' : ''}`}
-                onClick={() => setAmountValue(String(p))}
-              >
-                {formatTick(p)}
-              </button>
-            ))}
-          </div>
-        </div>
+        {designOwn && (
+          <>
+            <div className="flow-field">
+              <label>Start from</label>
+              <div className="flow-chips" role="radiogroup" aria-label="Start from a county or a group">
+                {Object.entries(MODES).map(([value, text]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    className={`flow-chip${mode === value ? ' flow-chip--on' : ''}`}
+                    onClick={() => changeMode(value)}
+                  >
+                    {text}
+                  </button>
+                ))}
+              </div>
+              <p className="flow-field__hint">
+                {mode === 'county'
+                  ? 'Every dollar starts in one county.'
+                  : 'The money is spread across many counties at once, in proportion to a group of people.'}
+              </p>
+            </div>
+
+            {mode === 'county' ? (
+              <div className="flow-field">
+                <label htmlFor="flow-county">County</label>
+                <input
+                  id="flow-county"
+                  list="flow-counties"
+                  value={query}
+                  onChange={e => onQuery(e.target.value)}
+                  onFocus={e => e.target.select()}
+                  autoComplete="off"
+                  spellCheck="false"
+                />
+                <datalist id="flow-counties">
+                  {names.map(name => <option key={name} value={name} />)}
+                </datalist>
+                <p className="flow-field__hint">Type a county, or click one on the map.</p>
+              </div>
+            ) : (
+              <fieldset className="flow-field flow-field--group">
+                <legend>Group</legend>
+                {Object.entries(CATEGORIES).map(([value, text]) => (
+                  <label key={value} className="flow-radio">
+                    <input type="radio" name="flow-category" checked={category === value} onChange={() => changeCategory(value)} />
+                    {text}
+                  </label>
+                ))}
+                {category === 'state' ? (
+                  <select aria-label="State" value={stateFips} onChange={e => changeState(e.target.value)}>
+                    {stateOptions.map(s => <option key={s.code} value={s.code}>{s.name}</option>)}
+                  </select>
+                ) : (
+                  <select aria-label={CATEGORIES[category]} value={groupId} onChange={e => changeGroup(e.target.value)}>
+                    {groupsByCategory[category].map(g => <option key={g.id} value={g.id}>{g.label}</option>)}
+                  </select>
+                )}
+                <p className="flow-field__hint">{CATEGORY_HINTS[category]}</p>
+              </fieldset>
+            )}
+
+            <div className="flow-field">
+              <label htmlFor="flow-amount">Amount spent ($)</label>
+              <input
+                id="flow-amount"
+                type="number"
+                min="1"
+                step="any"
+                inputMode="decimal"
+                value={amountText}
+                onChange={e => setAmountValue(e.target.value)}
+              />
+              <div className="flow-chips">
+                {PRESETS.map(p => (
+                  <button
+                    key={p}
+                    type="button"
+                    className={`flow-chip${amount === p ? ' flow-chip--on' : ''}`}
+                    onClick={() => setAmountValue(String(p))}
+                  >
+                    {formatTick(p)}
+                  </button>
+                ))}
+              </div>
+              <p className="flow-field__hint">How much to spend, in total.</p>
+            </div>
+          </>
+        )}
 
         <fieldset className="flow-field flow-field--group">
           <legend>Map shows</legend>
@@ -261,11 +410,11 @@ function Explorer({ data }) {
             values={values}
             amount={amount}
             colorScale={scale}
-            selected={start}
-            onSelect={choose}
+            selected={mode === 'county' ? start : null}
+            onSelect={mode === 'county' ? choose : undefined}
             describe={describe}
             markers={markers}
-            label={`Map of U.S. counties shaded by ${viewLabel.toLowerCase()}, after ${formatDollars(amount)} is spent in ${place}. Two additional circles in the Gulf of Mexico show income tax paid and spending sent abroad.`}
+            label={`Map of U.S. counties shaded by ${viewLabel.toLowerCase()}, after ${formatDollars(amount)} is ${mode === 'county' ? 'spent in' : 'distributed to'} ${startLabel}. Two additional circles in the Gulf of Mexico show income tax paid and spending sent abroad.`}
           />
           <Legend
             scale={scale}
@@ -317,20 +466,28 @@ function Explorer({ data }) {
               <dt>Spent abroad</dt>
               <dd>{formatDollars(frame.abroad * amount)}</dd>
             </div>
+            <div>
+              <dt>Income multiplier</dt>
+              <dd>{multiplier.toFixed(2)}&times;</dd>
+            </div>
           </dl>
 
-          <h3 className="flow-side__title">{round === 0 ? 'Where it starts' : 'Where it lands'}</h3>
-          <table className="flow-table">
-            <tbody>
-              {rows.map(([name, v]) => (
-                <tr key={name}>
-                  <th scope="row">{name}</th>
-                  <td>{formatDollars(v * amount)}</td>
-                  <td>{formatPercent(totalLanded ? v / totalLanded : 0)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          {startBreakdown && (
+            <>
+              <h3 className="flow-side__title">{round === 0 ? 'Where it starts' : 'Where it lands'}</h3>
+              <table className="flow-table">
+                <tbody>
+                  {startBreakdown.map(([name, v]) => (
+                    <tr key={name}>
+                      <th scope="row">{name}</th>
+                      <td>{formatDollars(v * amount)}</td>
+                      <td>{formatPercent(totalLanded ? v / totalLanded : 0)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </>
+          )}
 
           <h3 className="flow-side__title">Top {TOP_COUNT} counties</h3>
           <table className="flow-table">
@@ -380,6 +537,8 @@ export default function CircularFlowPage() {
             <Explorer data={load.data} />
             <Overview data={load.data} />
             <Multiplier data={load.data} />
+            <Centrality data={load.data} />
+            <Demographics />
           </>
         ) : <Status load={load} retry={retry} />}
       </main>
