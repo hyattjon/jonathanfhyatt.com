@@ -1,19 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
+import { GITHUB_PROFILE_URL } from '../hooks/useGitHubRepos';
 
 const BASE = import.meta.env.BASE_URL;
 
-// Sections of the one-pager, plus the Projects dropdown, in nav order.
+// Sections of the one-pager, plus the Projects dropdown, in nav order. The name on the left links home.
 const SECTION_LINKS = [
-  { id: 'home', label: 'Home' },
   { id: 'cv', label: 'CV' },
   { id: 'projects', label: 'Projects', dropdown: true },
-  { id: 'github', label: 'GitHub' },
 ];
 
-// Separate pages (their own HTML entry), listed under the Projects dropdown.
+// The Projects dropdown: separate pages (their own HTML entry), then the GitHub profile (a new tab).
 const PROJECT_LINKS = [
   { href: `${BASE}circular-flow/`, label: 'Circular Flow' },
-  { href: `${BASE}writing-sample/`, label: 'Writing Sample' },
+  { href: `${BASE}writing-sample/`, label: 'Market Liquidity' },
+  { href: GITHUB_PROFILE_URL, label: 'GitHub', external: true },
 ];
 
 function ProjectsDropdown({ label, onNavigate }) {
@@ -46,9 +46,15 @@ function ProjectsDropdown({ label, onNavigate }) {
         <span className="nav__dropdown-caret" aria-hidden="true">▾</span>
       </button>
       <ul className="nav__dropdown-menu">
-        {PROJECT_LINKS.map(({ href, label: linkLabel }) => (
+        {PROJECT_LINKS.map(({ href, label: linkLabel, external }) => (
           <li key={href}>
-            <a href={href} onClick={() => { setOpen(false); onNavigate(); }}>{linkLabel}</a>
+            <a
+              href={href}
+              onClick={() => { setOpen(false); onNavigate(); }}
+              {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}
+            >
+              {linkLabel}
+            </a>
           </li>
         ))}
       </ul>
@@ -64,7 +70,7 @@ export default function Nav({ onHomePage = true }) {
   return (
     <nav className={`nav${menuOpen ? ' nav--open' : ''}`}>
       <div className="nav__inner">
-        <span className="nav__name">Jonathan Hyatt</span>
+        <a className="nav__name" href={BASE} onClick={close}>Jonathan Hyatt</a>
         <button
           className="nav__menu-btn"
           onClick={() => setMenuOpen(o => !o)}

@@ -19,13 +19,13 @@ React app (Vite + React 19): a scrollable one-pager for a PhD application websit
 
 **Entry point:** `src/main.jsx` → `src/App.jsx`
 
-`App.jsx` composes three full-page sections in order — `Home`, `CV`, `Projects` — plus a fixed `<Nav>` and `<Footer>`. Each section is a named anchor (`id="home"`, `id="cv"`, `id="projects"`) so the nav links smooth-scroll to them.
+`App.jsx` composes three full-page sections in order — `Home`, `CV`, `Projects` — plus a fixed `<Nav>` and `<Footer>`. Each section is a named anchor (`id="home"`, `id="cv"`, `id="projects"`) so links smooth-scroll to them. GitHub is not its own section: the pinned repos (`PINNED_REPOS` in `src/hooks/useGitHubRepos.js`, fetched from the GitHub API) appear as cards in the Projects section's single grid (its heading is "Writing, Models, and Code"; there is no working-papers list), after the site's own pages (`sitePages` in `Projects.jsx`). Every card there is the same `ProjectCard` (`.project-card`), so they share width and height. The grid's wrapper has `id="github"` for the home page's GitHub link.
 
 **Section files:** `src/sections/Home.jsx`, `src/sections/CV.jsx`, `src/sections/Projects.jsx`
 
 Content (bio text, CV entries, project cards) lives as plain JS arrays/objects at the top of each section file — edit those to update the site content.
 
-**Shared chrome:** `src/components/Nav.jsx` and `src/components/Footer.jsx` are used by every page. `<Nav onHomePage={false} />` (used by non-home pages) turns the section links into `/#section` links back to the one-pager. The nav's "Projects" item is a dropdown, not a section link: it lists the extra pages (`PROJECT_LINKS` in `Nav.jsx`); in the mobile hamburger menu those pages are always shown, indented under "Projects".
+**Shared chrome:** `src/components/Nav.jsx` and `src/components/Footer.jsx` are used by every page. The nav has no Home tab: the name on the left links to the index page. Its items are CV and the Projects dropdown. `<Nav onHomePage={false} />` (used by non-home pages) turns the section links into `/#section` links back to the one-pager. The nav's "Projects" item is a dropdown, not a section link: it lists the extra pages, then the GitHub profile in a new tab (`PROJECT_LINKS` in `Nav.jsx`); in the mobile hamburger menu those pages are always shown, indented under "Projects".
 
 ### Extra pages (multi-page build)
 
@@ -59,4 +59,4 @@ To change the look of the site, edit `src/variables.css` only.
 
 - **Home section** — bio, field tags, external links (GitHub URL is a placeholder)
 - **CV section** — education, research experience, awards arrays; `href="/cv.pdf"` expects a PDF at `public/cv.pdf`
-- **Projects section** — `projects` array; GitHub links are placeholders
+- **Projects section** — `sitePages` array in `Projects.jsx` (cards for this site's own pages); GitHub repos to show are `PINNED_REPOS` in `src/hooks/useGitHubRepos.js`
