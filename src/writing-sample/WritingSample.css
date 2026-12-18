@@ -1,35 +1,54 @@
-/* Writing sample page. Colors, sizes and fonts come from variables.css; the report itself keeps its own
-   stylesheet inside the iframe. Shared chrome (nav, footer, .section__*) is in App.css. */
+/* Writing sample page: the report (src/writing-sample/report.html) rendered into the page and styled with
+   the site's tokens. Class names inside .report__body (.summary, .exhibit-*, .equation, .footnotes, ...)
+   come from the generated report and must keep their names. Shared chrome is in App.css. */
 
 .writing-page {
-  max-width: var(--max-width-paper);
+  max-width: var(--max-width);
   margin: 0 auto;
   /* .page reserves room for the fixed nav; keep it */
-  padding: calc(var(--nav-height) + var(--space-12)) 0 var(--space-12);
+  padding: calc(var(--nav-height) + var(--space-12)) var(--space-6) var(--space-16);
 }
 
-.writing-intro {
-  margin-bottom: var(--space-8);
+.report {
+  color: var(--color-text-primary);
+  font-variant-numeric: lining-nums;
 }
 
-.writing-intro__lead {
-  font-size: var(--font-size-lg);
-  line-height: var(--line-height-relaxed);
+/* Anchored exhibits, sections and footnotes land below the fixed nav */
+.report [id] {
+  scroll-margin-top: calc(var(--nav-height) + var(--space-4));
+}
+
+/* ── Header ── */
+.report-header h1 {
+  font-size: var(--font-size-3xl);
+  color: var(--color-text-primary);
+}
+
+.report-header .subtitle {
+  margin-top: var(--space-3);
+  font-family: var(--font-heading);
+  font-size: var(--font-size-xl);
+  line-height: var(--line-height-tight);
   color: var(--color-text-secondary);
-  margin-bottom: var(--space-6);
 }
 
-.writing-intro__links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-4) var(--space-6);
+.report-header .byline {
+  margin-top: var(--space-4);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
 }
 
-.writing-intro__download {
+.report-header .byline strong {
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-medium);
+}
+
+.report__download {
   display: inline-flex;
   align-items: center;
   min-height: var(--tap-target);
+  margin: var(--space-6) 0 var(--space-8);
   padding: 0 var(--space-6);
   border-radius: var(--radius-sm);
   background-color: var(--color-accent);
@@ -39,37 +58,308 @@
   transition: background-color var(--transition-fast);
 }
 
-.writing-intro__download:hover {
+.report__download:hover {
   background-color: var(--color-accent-hover);
+  color: var(--color-surface);
   text-decoration: none;
 }
 
-.writing-intro__open {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
+/* ── Body text ── */
+.report__body {
+  border-top: var(--border-width) solid var(--color-border);
+  padding-top: var(--space-8);
+  line-height: var(--line-height-relaxed);
+}
+
+.report__body p {
+  margin-bottom: var(--space-4);
+}
+
+.report__body section {
+  margin-bottom: var(--space-12);
+}
+
+.report__body h2 {
+  margin-bottom: var(--space-4);
+  font-size: var(--font-size-2xl);
+  color: var(--color-text-primary);
+}
+
+.report__body h2 .num {
+  margin-right: var(--space-3);
   color: var(--color-accent);
 }
 
-.writing-frame {
+.report__body h3.subsection {
+  margin: var(--space-8) 0 var(--space-3);
+  font-size: var(--font-size-xl);
+}
+
+.report__body .summary {
+  padding: var(--space-6) var(--space-6) var(--space-2);
+  background-color: var(--color-tag-bg);
+  border-left: var(--space-1) solid var(--color-accent);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+
+.report__body em {
+  font-style: italic;
+}
+
+/* ── Equations (typeset by MathJax as SVG) ── */
+.report__body .equation {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin: var(--space-4) 0 var(--space-6);
+}
+
+/* A display equation wider than the screen shrinks to fit it (the SVG keeps its proportions) */
+.report__body .equation mjx-container {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0 !important; /* MathJax sets its own margin inline */
+}
+
+/* Side-by-side equations come in two copies (WritingSamplePage): one row, or stacked for narrow screens */
+.report__body .equation__math {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.report__body .equation__math--stacked {
+  display: none;
+}
+
+.report__body .equation mjx-container svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.report__body .equation .eqno {
+  flex: none;
+  color: var(--color-text-secondary);
+}
+
+/* ── Exhibits ── */
+.report__body .exhibit {
+  margin: var(--space-8) 0 var(--space-12);
+}
+
+.report__body .exhibit-num {
+  margin-bottom: var(--space-1);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.report__body .exhibit-title {
+  font-size: var(--font-size-xl);
+  color: var(--color-text-primary);
+}
+
+.report__body .exhibit-sub {
+  margin: var(--space-1) 0 var(--space-3);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
+  color: var(--color-text-muted);
+}
+
+.report__figure-link {
   display: block;
+}
+
+.report__body img {
+  display: block;
+  max-width: 100%;
+  max-height: var(--figure-max-height); /* a tall figure fits on one screen */
+  width: auto;
+  height: auto;
+  margin: 0 auto;
+  mix-blend-mode: multiply; /* the figure's white background takes the page color */
+}
+
+.report__body .exhibit-source {
+  margin-top: var(--space-3);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-normal);
+  color: var(--color-text-muted);
+}
+
+.report__body .exhibit-source p {
+  margin-bottom: var(--space-1);
+}
+
+/* ── Tables ── */
+.report__table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.report__scroll-hint {
+  display: none;
+}
+
+.report__body table {
   width: 100%;
-  min-height: var(--frame-min-height);
-  border: none;
+  border-collapse: collapse;
+  font-family: var(--font-sans);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-tight);
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
-/* Below the paper width, the intro needs its own side padding; the report pads itself. */
-@media (max-width: 900px) {
-  .writing-intro {
-    padding: 0 var(--space-6);
-  }
+.report__body table.narrow {
+  width: auto;
 }
 
+.report__body thead th {
+  padding: var(--space-2);
+  text-align: right;
+  vertical-align: bottom;
+  font-weight: var(--font-weight-medium);
+  border-top: calc(var(--border-width) * 2) solid var(--color-text-primary);
+  border-bottom: var(--border-width) solid var(--color-text-primary);
+}
+
+.report__body thead th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.report__body tbody th {
+  padding: var(--space-2) var(--space-2) var(--space-2) 0;
+  text-align: left;
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+}
+
+.report__body tbody th.indent {
+  padding-left: var(--space-3);
+  font-weight: var(--font-weight-normal);
+}
+
+.report__body tbody td {
+  padding: var(--space-2);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.report__body tbody td:last-child,
+.report__body thead th:last-child {
+  padding-right: 0;
+}
+
+.report__body tbody tr {
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.report__body tbody tr:last-child {
+  border-bottom: calc(var(--border-width) * 2) solid var(--color-text-primary);
+}
+
+.report__body tbody tr.group th,
+.report__body tbody tr.group td,
+.report__body tbody tr.rule {
+  border-top: var(--border-width) solid var(--color-text-primary);
+}
+
+.report__body tbody tr.rule th,
+.report__body tbody tr.rule td {
+  font-weight: var(--font-weight-bold);
+}
+
+.report__body tbody tr.panel {
+  border-bottom: none;
+}
+
+.report__body tbody tr.panel th {
+  padding: var(--space-3) 0 var(--space-1);
+  font-style: italic;
+  color: var(--color-accent);
+}
+
+/* ── Footnotes and references ── */
+.report__body sup.fnref {
+  font-size: var(--font-size-xs);
+  line-height: 0;
+}
+
+.report__body .footnotes {
+  padding-top: var(--space-4);
+  border-top: var(--border-width) solid var(--color-border);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
+  color: var(--color-text-secondary);
+}
+
+.report__body .footnotes ol {
+  padding-left: var(--space-6);
+}
+
+.report__body ul.references {
+  list-style: none;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
+}
+
+.report__body ul.references li {
+  margin-bottom: var(--space-3);
+  padding-left: var(--space-6);
+  text-indent: calc(-1 * var(--space-6));
+}
+
+.report__body ul.references a.url {
+  word-break: break-all;
+}
+
+/* ── Mobile ── */
 @media (max-width: 640px) {
   .writing-page {
-    padding: calc(var(--nav-height) + var(--space-8)) 0 var(--space-8);
+    padding: calc(var(--nav-height) + var(--space-8)) var(--space-4) var(--space-12);
   }
 
-  .writing-intro {
-    padding: 0 var(--space-4);
+  .report-header h1 {
+    font-size: var(--font-size-2xl);
+  }
+
+  .report-header .subtitle {
+    font-size: var(--font-size-lg);
+  }
+
+  .report__download {
+    display: flex;
+    justify-content: center;
+  }
+
+  .report__body h2 {
+    font-size: var(--font-size-xl);
+  }
+
+  .report__body .exhibit-title {
+    font-size: var(--font-size-lg);
+  }
+
+  .report__body .equation__math--wide {
+    display: none;
+  }
+
+  .report__body .equation__math--stacked {
+    display: block;
+  }
+
+  .report__body .summary {
+    padding: var(--space-4) var(--space-4) var(--space-1);
+  }
+
+  /* shown only for a table that is wider than the screen (WritingSamplePage marks it) */
+  .report__scroll-hint--on {
+    display: block;
+    margin-bottom: var(--space-2);
+    font-size: var(--font-size-xs);
+    font-style: italic;
+    color: var(--color-text-muted);
   }
 }

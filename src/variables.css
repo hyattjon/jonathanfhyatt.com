@@ -53,8 +53,7 @@
   /* Layout */
   --max-width: 780px;
   --max-width-wide: 1180px;
-  --max-width-paper: 8.5in; /* the writing sample's page width (letter paper) */
-  --frame-min-height: 80vh; /* embedded report before it has loaded */
+  --figure-max-height: 90vh; /* writing-sample figures */
   --panel-width: 20rem;
   --tap-target: 2.75rem;
   --nav-height: 56px;
